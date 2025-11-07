@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    container_name: whatsapp-bulk-sender
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=162.241.3.9
+      - DB_USER=wats
+      - DB_PASSWORD=5mmI?\$lc;TW<hI7e1N+gI,w6N>
+      - DB_NAME=faceso56_wats
+      - DB_PORT=3306
+      - JWT_SECRET=seu_secret_super_seguro_123456
+      - EVOLUTION_API_URL=sua_url
+      - EVOLUTION_API_KEY=sua_chave
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - whatsapp-network
+
+networks:
+  whatsapp-network:
+    driver: bridge

@@ -1,0 +1,14 @@
+node_modules
+client/node_modules
+.git
+.env
+.env.*
+npm-debug.log
+.DS_Store
+uploads/*
+!uploads/.gitkeep
+dist
+build
+*.log
+.vscode
+.idea

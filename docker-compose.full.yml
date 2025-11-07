@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: whatsapp-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_seguro_123
+      MYSQL_DATABASE: whatsapp_bulk_sender
+      MYSQL_USER: whatsapp_user
+      MYSQL_PASSWORD: senha_segura_123
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql
+    ports:
+      - "3306:3306"
+    networks:
+      - whatsapp-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  app:
+    build: .
+    container_name: whatsapp-bulk-sender
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=production
+      - DB_HOST=mysql
+      - DB_USER=whatsapp_user
+      - DB_PASSWORD=senha_segura_123
+      - DB_NAME=whatsapp_bulk_sender
+      - DB_PORT=3306
+      - JWT_SECRET=seu_secret_super_seguro_123456
+      - EVOLUTION_API_URL=sua_url
+      - EVOLUTION_API_KEY=sua_chave
+    volumes:
+      - ./uploads:/app/uploads
+    networks:
+      - whatsapp-network
+
+volumes:
+  mysql_data:
+
+networks:
+  whatsapp-network:
+    driver: bridge
